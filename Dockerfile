@@ -2,7 +2,7 @@
 # Base image is pinned by digest and bumped by dependabot (it only understands literal FROM lines).
 FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS builder
 
-# Upstream telegram-bot-api commit to build. Bump it when a new Bot API version ships.
+# Upstream telegram-bot-api commit to build, bumped by a PR from bot-api-update.yml when a new Bot API version ships.
 ARG TELEGRAM_BOT_API_REF=e3e9dd8e5b3d7ab8537cd5a10dc31d5ffa8f82d1
 
 # Packages are unpinned on purpose, they get refreshed with each base image bump.

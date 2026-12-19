@@ -1,0 +1,86 @@
+name: Bot API update
+
+# Opens a PR (as kidager-bot, so Build runs on it) that moves TELEGRAM_BOT_API_REF in the Dockerfile to the newest
+# upstream "Update version to X.Y." commit. One PR per Bot API version, nothing when the pin is already there.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Open the Bot API update PR
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # kidager-bot token for the branch and the PR
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find the newest Bot API version
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(sed -n 's/^ARG TELEGRAM_BOT_API_REF=//p' Dockerfile)
+          read -r sha version < <(gh api "repos/tdlib/telegram-bot-api/commits?sha=master&per_page=100" \
+            --jq 'first(.[] | select(.commit.message | startswith("Update version to ")))
+                  | "\(.sha) \(.commit.message | capture("Update version to (?<v>[0-9.]+[0-9])").v)"') || true
+          if [ -z "$sha" ]; then
+            echo "::error::No \"Update version to\" commit in the last 100 upstream commits"
+            exit 1
+          fi
+          # "ahead": the version commit is newer than the pin
+          status=$(gh api "repos/tdlib/telegram-bot-api/compare/${pinned}...${sha}" --jq .status)
+          echo "Pinned ${pinned}, newest Bot API ${version} at ${sha} (${status})"
+          if [ "$status" != ahead ]; then
+            echo "Up to date"
+            exit 0
+          fi
+          {
+            echo "sha=$sha"
+            echo "version=$version"
+            echo "pinned=$pinned"
+          } >> "$GITHUB_OUTPUT"
+
+      - id: bot
+        if: steps.upstream.outputs.sha
+        uses: kidager/actions/token@51640e6ee365e87a4b78b555dcaf6a0c5183e8a9 # v1.0.0
+        with:
+          permissions: '{"contents": "write", "pull_requests": "write"}'
+
+      # The commit goes through the API, so GitHub signs it as kidager-bot
+      - name: Open the PR
+        if: steps.upstream.outputs.sha
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          SHA: ${{ steps.upstream.outputs.sha }}
+          VERSION: ${{ steps.upstream.outputs.version }}
+          PINNED: ${{ steps.upstream.outputs.pinned }}
+        run: |
+          branch="deps/bot-api-${VERSION}"
+          if gh api "repos/${GITHUB_REPOSITORY}/branches/${branch}" --silent 2>/dev/null; then
+            echo "${branch} already exists"
+            exit 0
+          fi
+          sed -i "s/^ARG TELEGRAM_BOT_API_REF=.*/ARG TELEGRAM_BOT_API_REF=${SHA}/" Dockerfile
+          gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/heads/${branch}" -f sha="${GITHUB_SHA}" --silent
+          blob=$(gh api "repos/${GITHUB_REPOSITORY}/contents/Dockerfile?ref=${GITHUB_SHA}" --jq .sha)
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/Dockerfile" \
+            -f branch="${branch}" -f sha="${blob}" \
+            -f message="deps(bot-api): update telegram-bot-api to Bot API ${VERSION}" \
+            -f content="$(base64 -w0 Dockerfile)" --silent
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "deps(bot-api): update telegram-bot-api to Bot API ${VERSION}" \
+            --body "Upstream changes: https://github.com/tdlib/telegram-bot-api/compare/${PINNED}...${SHA}"
