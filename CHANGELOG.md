@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.6](https://github.com/kidager/telegram-bot-api/compare/v1.0.5...v1.0.6) (2026-12-20)
+
+
+### Dependencies
+
+* **bot-api:** update telegram-bot-api to Bot API 10.5 ([7d347c7](https://github.com/kidager/telegram-bot-api/commit/7d347c763a081e2f5c456f367b13c62fa7070fd2))
+* bump alpine from 3.24.2 to 3.24.3 in the minor-versions group ([#15](https://github.com/kidager/telegram-bot-api/issues/15)) ([d7fb6f4](https://github.com/kidager/telegram-bot-api/commit/d7fb6f4509c1a6789a711d6c57f378c7e365f563))
+* bump docker/login-action ([7fd2655](https://github.com/kidager/telegram-bot-api/commit/7fd2655e6898c7f65f27dc66c6595a6e1af28565))
+
+
+### Continuous Integration
+
+* **build:** start the server and check it answers HTTP ([086b341](https://github.com/kidager/telegram-bot-api/commit/086b341844ec68cd1fcc3ec4ac853b2da2cbfd26))
+* **deps:** weekly PR to the newest Bot API version ([d342832](https://github.com/kidager/telegram-bot-api/commit/d342832bff8021a97c14f469a14a294385b6fd40))
+
 ## [1.0.5](https://github.com/kidager/telegram-bot-api/compare/v1.0.4...v1.0.5) (2026-10-12)
 
 
