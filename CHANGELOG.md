@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.7](https://github.com/kidager/telegram-bot-api/compare/v1.0.6...v1.0.7) (2026-12-21)
+
+
+### Dependencies
+
+* bump alpine from 3.24.3 to 3.25.1 in the minor-versions group ([e4cf40f](https://github.com/kidager/telegram-bot-api/commit/e4cf40f972fb09adff79cd74639c92f257ea2fb6))
+* bump docker/login-action ([a0f8ae9](https://github.com/kidager/telegram-bot-api/commit/a0f8ae9833a1cc432b6767a09cb8c083cc23e601))
+
 ## [1.0.6](https://github.com/kidager/telegram-bot-api/compare/v1.0.5...v1.0.6) (2026-12-20)
 
 
