@@ -56,7 +56,7 @@ jobs:
 
       - id: bot
         if: steps.upstream.outputs.sha
-        uses: kidager/actions/token@51640e6ee365e87a4b78b555dcaf6a0c5183e8a9 # v1.0.0
+        uses: kidager/actions/token@7c1437cb5d019b950cc49d69315c3a3fbe4e5bc6 # v1.1.0
         with:
           permissions: '{"contents": "write", "pull_requests": "write"}'
 
