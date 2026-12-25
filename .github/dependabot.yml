@@ -1,11 +1,14 @@
 version: 2
 
 updates:
+  # Fourth Sunday of the month at 13:00
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "main"
     schedule:
-      interval: daily
+      interval: cron
+      cronjob: "0 13 * * sun#4"
+      timezone: "Europe/Paris"
     commit-message:
       prefix: deps
     groups:
@@ -18,7 +21,9 @@ updates:
     directory: "/"
     target-branch: "main"
     schedule:
-      interval: daily
+      interval: cron
+      cronjob: "0 13 * * sun#4"
+      timezone: "Europe/Paris"
     commit-message:
       prefix: deps
     groups:
