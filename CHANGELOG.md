@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.8](https://github.com/kidager/telegram-bot-api/compare/v1.0.7...v1.0.8) (2026-12-25)
+
+
+### Continuous Integration
+
+* **dependabot:** monthly updates on the fourth Sunday ([1968f48](https://github.com/kidager/telegram-bot-api/commit/1968f480b7a35e21caf2537d0f4aae7eca3c5629))
+
 ## [1.0.7](https://github.com/kidager/telegram-bot-api/compare/v1.0.6...v1.0.7) (2026-12-21)
 
 
